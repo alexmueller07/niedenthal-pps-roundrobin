@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Round-Robin Scheduler{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◎</span>
+      <span>Round-Robin Session Scheduler</span>
+    </div>
+    <div class="sub">Niedenthal Emotions Lab · UW–Madison</div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    Runs locally · no participant data leaves this machine ·
+    based on MET-2026-0508 round-robin tutorial
+  </footer>
+</body>
+</html>

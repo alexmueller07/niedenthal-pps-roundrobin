@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>New session</h1>
+  <p class="muted">
+    Enter the participants who arrived. The scheduler pairs everyone with everyone
+    exactly once, assigns rooms and chairs, and handles a break round automatically
+    if the group is odd.
+  </p>
+
+  {% if errors %}
+  <div class="errors">
+    <strong>Please fix:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('generate') }}">
+    <label>
+      Session ID
+      <input type="text" name="session_id" placeholder="101"
+             value="{{ form.session_id if form else '' }}" required />
+    </label>
+
+    <label>
+      Participants who arrived
+      <textarea name="participant_ids" rows="5"
+        placeholder="One per line, or comma/space separated.&#10;Optional colour code as id:COLOR  →  101:B">{{ form.participant_ids if form else '' }}</textarea>
+      <span class="hint">e.g. 101 102 103 104 105 106 107 — or with colours: 101:B 102:K 103:M</span>
+    </label>
+
+    <div class="row">
+      <label>
+        Rooms available
+        <input type="number" name="rooms" min="1" placeholder="auto (⌊n/2⌋)"
+               value="{{ form.rooms if form else '' }}" />
+        <span class="hint">Leave blank to use the minimum needed.</span>
+      </label>
+      <label>
+        RNG seed (optional)
+        <input type="number" name="seed" placeholder="auto + recorded"
+               value="{{ form.seed if form else '' }}" />
+        <span class="hint">Blank = random seed, logged for reproducibility.</span>
+      </label>
+    </div>
+
+    <label>
+      Conversation prompts (order randomised per dyad)
+      <input type="text" name="prompts"
+             placeholder="Political, Non-political"
+             value="{{ form.prompts if form else '' }}" />
+    </label>
+
+    <button type="submit" class="primary">Generate schedule</button>
+  </form>
+</div>
+{% endblock %}

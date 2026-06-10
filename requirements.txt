@@ -1,0 +1,4 @@
+# Round-robin scheduler.
+# The core algorithm (roundrobin/) is pure standard library — no install needed
+# to run the CLI or the tests. Flask is only required for the web dashboard.
+Flask>=3.0,<4.0

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Session {{ schedule.session_id }} · Schedule{% endblock %}
+{% block content %}
+
+<div class="card">
+  <div class="schedule-head">
+    <div>
+      <h1>Session {{ schedule.session_id }}</h1>
+      <p class="muted">
+        {{ schedule.n_participants }} participants ·
+        {{ schedule.n_rounds }} rounds ·
+        {{ schedule.rooms_used }} rooms ·
+        seed <code>{{ schedule.seed }}</code>
+      </p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('download_master', session_id=schedule.session_id) }}">⤓ Master CSV</a>
+      <a class="btn" href="{{ url_for('download_bundle', session_id=schedule.session_id) }}">⤓ Full bundle (.zip)</a>
+      <a class="btn ghost" href="{{ url_for('index') }}">+ New session</a>
+    </div>
+  </div>
+
+  {% if problems %}
+  <div class="errors"><strong>Validation problems:</strong>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  </div>
+  {% else %}
+  <div class="ok">✓ Verified: every pair meets exactly once, no double-bookings, no room conflicts.</div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Session board</h2>
+  <p class="muted">Keep this open during the session. Use the round tabs to follow along.</p>
+
+  <div class="round-tabs">
+    {% for rnd in schedule.rounds %}
+      <button class="round-tab{% if loop.first %} active{% endif %}"
+              data-round="{{ rnd.index }}">Round {{ rnd.index }}</button>
+    {% endfor %}
+  </div>
+
+  {% for rnd in schedule.rounds %}
+  <div class="round-panel{% if not loop.first %} hidden{% endif %}" data-round="{{ rnd.index }}">
+    <div class="dyad-grid">
+      {% for d in rnd.dyads %}
+      <div class="dyad">
+        <div class="dyad-room">Room {{ d.room }}</div>
+        <div class="dyad-pair">
+          <span class="chair">{{ d.chair1 }}<small>chair 1</small></span>
+          <span class="vs">↔</span>
+          <span class="chair">{{ d.chair2 }}<small>chair 2</small></span>
+        </div>
+        {% if d.prompt_order %}
+        <div class="dyad-prompts">{{ d.prompt_order | join(' → ') }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if rnd.break_participant %}
+      <div class="dyad break">
+        <div class="dyad-room">Break</div>
+        <div class="dyad-pair"><span class="chair">{{ rnd.break_participant }}</span></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Where each participant goes</h2>
+  <p class="muted">Per-participant itinerary — use this to answer "where do I go next?"</p>
+  <div class="itinerary">
+    <table>
+      <thead>
+        <tr>
+          <th>Participant</th>
+          {% for rnd in schedule.rounds %}<th>R{{ rnd.index }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in schedule.participants %}
+        <tr>
+          <td class="pid">{{ p.pid }}{% if p.color %} <span class="color">{{ p.color }}</span>{% endif %}</td>
+          {% for loc in location_map[p.pid] %}
+            {% if loc.room is none %}
+              <td class="cell-break">break</td>
+            {% else %}
+              <td>R{{ loc.room }}·c{{ loc.chair }}<small>w/ {{ loc.partner }}</small></td>
+            {% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.round-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var r = tab.getAttribute('data-round');
+      document.querySelectorAll('.round-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      document.querySelectorAll('.round-panel').forEach(function (panel) {
+        panel.classList.toggle('hidden', panel.getAttribute('data-round') !== r);
+      });
+    });
+  });
+</script>
+{% endblock %}
